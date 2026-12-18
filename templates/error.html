@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel error-panel">
+  <p class="error-code">{{ code }}</p>
+  <h2>{{ title }}</h2>
+  <p class="muted">{{ message }}</p>
+  <a class="btn btn-primary" href="/">Back to dashboard</a>
+</section>
+{% endblock %}

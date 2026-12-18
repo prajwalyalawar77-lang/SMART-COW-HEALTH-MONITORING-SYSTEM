@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- ===================== Summary cards ===================== -->
+<section class="summary-grid" aria-label="Herd summary">
+  <article class="card stat-card stat-teal">
+    <div class="stat-head">
+      <span class="stat-label">Total cows</span>
+      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"></use></svg></span>
+    </div>
+    <p class="stat-value" id="sum-total">—</p>
+    <p class="stat-sub" id="sum-total-sub">Loading…</p>
+  </article>
+
+  <article class="card stat-card stat-green">
+    <div class="stat-head">
+      <span class="stat-label">Healthy</span>
+      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+    </div>
+    <p class="stat-value" id="sum-healthy">—</p>
+    <p class="stat-sub" id="sum-healthy-sub">Loading…</p>
+  </article>
+
+  <article class="card stat-card stat-orange">
+    <div class="stat-head">
+      <span class="stat-label">At risk</span>
+      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></span>
+    </div>
+    <p class="stat-value" id="sum-at-risk">—</p>
+    <p class="stat-sub" id="sum-at-risk-sub">Loading…</p>
+  </article>
+
+  <article class="card stat-card stat-red">
+    <div class="stat-head">
+      <span class="stat-label">Critical alerts</span>
+      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-bell"></use></svg></span>
+    </div>
+    <p class="stat-value" id="sum-critical-alerts">—</p>
+    <p class="stat-sub" id="sum-critical-alerts-sub">Loading…</p>
+  </article>
+
+  <article class="card stat-card stat-amber">
+    <div class="stat-head">
+      <span class="stat-label">Avg body temp</span>
+      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-thermo"></use></svg></span>
+    </div>
+    <p class="stat-value"><span id="sum-temp">—</span><span class="stat-unit" id="sum-temp-unit"></span></p>
+    <p class="stat-sub" id="sum-temp-sub">Normal 38.0–39.3 °C</p>
+  </article>
+
+  <article class="card stat-card stat-blue">
+    <div class="stat-head">
+      <span class="stat-label">Milk today</span>
+      <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-drop"></use></svg></span>
+    </div>
+    <p class="stat-value"><span id="sum-milk">—</span><span class="stat-unit" id="sum-milk-unit"></span></p>
+    <p class="stat-sub" id="sum-milk-sub">Sum of latest daily yields</p>
+  </article>
+</section>
+
+<div class="banner banner-error" id="dashboard-error" role="alert" hidden>
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <span id="dashboard-error-text">Connection lost.</span>
+</div>
+<div class="banner banner-info" id="hint-banner" hidden>
+  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+  <span id="hint-banner-text"></span>
+</div>
+
+<!-- ===================== Herd table ===================== -->
+<section class="panel" aria-labelledby="herd-title">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h2 id="herd-title">Herd overview</h2>
+      <span class="muted" id="herd-count" aria-live="polite"></span>
+    </div>
+    <div class="toolbar" role="search">
+      <div class="search-field">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <label class="sr-only" for="herd-search">Search cows by tag, name, breed or pen</label>
+        <input type="search" id="herd-search" placeholder="Search tag, name, breed…" autocomplete="off">
+      </div>
+      <div class="select-field">
+        <label class="sr-only" for="filter-status">Filter by status</label>
+        <select id="filter-status">
+          <option value="">All statuses</option>
+          <option value="Healthy">Healthy</option>
+          <option value="Watch">Watch</option>
+          <option value="At Risk">At Risk</option>
+          <option value="Critical">Critical</option>
+          <option value="No Data">No Data</option>
+        </select>
+      </div>
+      <div class="select-field">
+        <label class="sr-only" for="filter-pen">Filter by pen</label>
+        <select id="filter-pen">
+          <option value="">All pens</option>
+          {% for pen in pens|default([]) %}
+          <option value="{{ pen }}">{{ pen }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="herd-clear" type="button" hidden>Clear filters</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table herd-table">
+      <thead>
+        <tr>
+          <th scope="col">Cow</th>
+          <th scope="col" class="col-pen">Pen</th>
+          <th scope="col">Status</th>
+          <th scope="col">Health score</th>
+          <th scope="col">Temp (°C)</th>
+          <th scope="col">Heart rate</th>
+          <th scope="col" class="col-activity">Activity</th>
+          <th scope="col" class="col-updated">Last update</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="herd-body">
+        <tr>
+          <td colspan="9">
+            <div class="table-loading" role="status">
+              <span class="spinner" aria-hidden="true"></span> Loading herd data…
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== Charts ===================== -->
+<section class="charts-grid" aria-label="Herd charts">
+  <article class="panel chart-card">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>Herd average temperature</h2>
+        <span class="muted">Hourly average · last 24 h</span>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="chart-temp" role="img" aria-label="Line chart of average herd body temperature over the last 24 hours"></canvas>
+      <div class="chart-overlay" id="chart-temp-overlay" role="status"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="empty-state empty-compact" id="chart-temp-empty" hidden>
+        <p>No temperature readings yet.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel chart-card">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>Status distribution</h2>
+        <span class="muted">Cows per health status</span>
+      </div>
+    </div>
+    <div class="chart-box chart-box-doughnut">
+      <canvas id="chart-status" role="img" aria-label="Doughnut chart of cows per health status"></canvas>
+      <div class="chart-overlay" id="chart-status-overlay" role="status"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="empty-state empty-compact" id="chart-status-empty" hidden>
+        <p>No cows to show yet.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel chart-card">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>Milk yield trend</h2>
+        <span class="muted">Herd average per 2-hour bucket · last 24 h</span>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="chart-milk" role="img" aria-label="Bar chart of average herd milk yield per two-hour bucket over the last 24 hours"></canvas>
+      <div class="chart-overlay" id="chart-milk-overlay" role="status"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="empty-state empty-compact" id="chart-milk-empty" hidden>
+        <p>No milk yield readings yet.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ===================== Live alerts ===================== -->
+<section class="panel" aria-labelledby="live-alerts-title">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h2 id="live-alerts-title">Live alerts</h2>
+      <span class="count-pill" id="live-alert-count" hidden></span>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="/alerts">
+      View all alerts
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+    </a>
+  </div>
+  <div class="alert-list" id="live-alerts">
+    <div class="table-loading" role="status"><span class="spinner" aria-hidden="true"></span> Loading alerts…</div>
+  </div>
+</section>
+{% endblock %}
+
+{% block vendor %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

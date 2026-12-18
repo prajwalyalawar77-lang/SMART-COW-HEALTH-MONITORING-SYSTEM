@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block page_heading %}{{ cow.name }} <span class="title-tag">{{ cow.tag_number }}</span>{% endblock %}
+
+{% block content %}
+<a class="back-link" href="/">
+  <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+  Back to dashboard
+</a>
+
+<div class="banner banner-error" id="detail-error" role="alert" hidden>
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <span id="detail-error-text">Connection lost.</span>
+</div>
+
+<!-- ===================== Profile ===================== -->
+<section class="panel profile-card" aria-label="Cow profile">
+  <div class="profile-main">
+    <span class="cow-avatar cow-avatar-lg" id="profile-avatar" aria-hidden="true">{{ cow.name[:1]|upper }}</span>
+    <div class="profile-info">
+      <div class="profile-name-row">
+        <h2 id="profile-name">{{ cow.name }}</h2>
+        <span class="badge badge-nodata" id="profile-status">Loading…</span>
+      </div>
+      <p class="profile-sub">
+        <span id="profile-tag">{{ cow.tag_number }}</span>
+        <span class="dot-sep" aria-hidden="true">·</span> <span id="profile-breed">{{ cow.breed }}</span>
+        <span class="dot-sep" aria-hidden="true">·</span> <span id="profile-pen">{{ cow.pen }}</span>
+      </p>
+      <div class="meta-chips">
+        <span class="meta-chip">Age <strong id="profile-age">{{ cow.age_years }}</strong> yr</span>
+        <span class="meta-chip">Weight <strong id="profile-weight">{{ cow.weight_kg }}</strong> kg</span>
+        <span class="meta-chip">Added <strong id="profile-created">—</strong></span>
+        <span class="meta-chip meta-device" id="profile-device">Device: —</span>
+      </div>
+    </div>
+  </div>
+  <div class="profile-actions">
+    <span class="muted small" id="profile-updated"></span>
+    <a class="btn btn-primary" id="export-csv" href="{{ url_for('api_export_cow_csv', cow_id=cow.id, hours=24) }}" download>
+      <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+      Export CSV (24h)
+    </a>
+  </div>
+</section>
+
+<!-- ===================== Gauge + recommendations ===================== -->
+<div class="detail-top">
+  <section class="panel gauge-panel" aria-labelledby="gauge-title">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2 id="gauge-title">Health score</h2>
+        <span class="muted">0–100 · higher is better</span>
+      </div>
+    </div>
+    <div class="gauge-wrap">
+      <canvas id="score-gauge" role="img" aria-label="Health score gauge for this cow"></canvas>
+      <div class="gauge-center">
+        <span class="gauge-score" id="gauge-score">—</span>
+        <span class="gauge-label" id="gauge-status">Loading…</span>
+      </div>
+    </div>
+    <p class="gauge-note muted" id="gauge-note">Healthy 80–100 · Watch 60–79 · At Risk 40–59 · Critical below 40</p>
+
+    <h3 class="subhead">Score breakdown</h3>
+    <ul class="breakdown" id="score-breakdown">
+      <li class="muted">Loading…</li>
+    </ul>
+  </section>
+
+  <section class="panel recs-panel" aria-labelledby="recs-title">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2 id="recs-title">Recommendations</h2>
+        <span class="muted" id="recs-updated"></span>
+      </div>
+    </div>
+    <div id="recommendations" class="rec-list" aria-live="polite">
+      <div class="table-loading" role="status"><span class="spinner" aria-hidden="true"></span> Loading recommendations…</div>
+    </div>
+    <div class="rec-foot">
+      <p class="muted small">
+        Recommendations are generated from the latest reading against normal ranges and this cow's own baseline.
+        They support, not replace, a vet's diagnosis.
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== 24h charts ===================== -->
+<h2 class="section-title">Last 24 hours</h2>
+<section class="charts-grid charts-grid-detail" aria-label="Cow metric charts">
+  <article class="panel chart-card">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>Body temperature</h2>
+        <span class="muted">Normal 38.0–39.3 °C</span>
+      </div>
+      <span class="latest-chip" id="latest-temp">—</span>
+    </div>
+    <div class="chart-box chart-box-tall">
+      <canvas id="chart-detail-temp" role="img" aria-label="Body temperature over the last 24 hours with normal, warning and critical bands"></canvas>
+      <div class="chart-overlay" id="overlay-temp" role="status"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="empty-state empty-compact" id="empty-temp" hidden><p>No body temperature readings in the last 24 hours.</p></div>
+    </div>
+  </article>
+
+  <article class="panel chart-card">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>Heart rate</h2>
+        <span class="muted">Normal 48–84 bpm</span>
+      </div>
+      <span class="latest-chip" id="latest-hr">—</span>
+    </div>
+    <div class="chart-box chart-box-tall">
+      <canvas id="chart-detail-hr" role="img" aria-label="Heart rate over the last 24 hours with normal, warning and critical bands"></canvas>
+      <div class="chart-overlay" id="overlay-hr" role="status"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="empty-state empty-compact" id="empty-hr" hidden><p>No heart rate readings in the last 24 hours.</p></div>
+    </div>
+  </article>
+
+  <article class="panel chart-card">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>Rumination</h2>
+        <span class="muted">Normal 25–40 min/hr</span>
+      </div>
+      <span class="latest-chip" id="latest-rum">—</span>
+    </div>
+    <div class="chart-box chart-box-tall">
+      <canvas id="chart-detail-rum" role="img" aria-label="Rumination minutes per hour over the last 24 hours with normal, warning and critical bands"></canvas>
+      <div class="chart-overlay" id="overlay-rum" role="status"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="empty-state empty-compact" id="empty-rum" hidden><p>No rumination readings in the last 24 hours.</p></div>
+    </div>
+  </article>
+
+  <article class="panel chart-card">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>Activity</h2>
+        <span class="muted">Normal 40–200 steps/hr</span>
+      </div>
+      <span class="latest-chip" id="latest-act">—</span>
+    </div>
+    <div class="chart-box chart-box-tall">
+      <canvas id="chart-detail-act" role="img" aria-label="Activity steps per hour over the last 24 hours with normal, warning and critical bands"></canvas>
+      <div class="chart-overlay" id="overlay-act" role="status"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="empty-state empty-compact" id="empty-act" hidden><p>No activity readings in the last 24 hours.</p></div>
+    </div>
+  </article>
+
+  <article class="panel chart-card chart-card-wide">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2>Milk yield</h2>
+        <span class="muted">Normal 18–30 L/day</span>
+      </div>
+      <span class="latest-chip" id="latest-milk">—</span>
+    </div>
+    <div class="chart-box chart-box-tall">
+      <canvas id="chart-detail-milk" role="img" aria-label="Milk yield over the last 24 hours with normal, warning and critical bands"></canvas>
+      <div class="chart-overlay" id="overlay-milk" role="status"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="empty-state empty-compact" id="empty-milk" hidden><p>No milk yield readings in the last 24 hours.</p></div>
+    </div>
+  </article>
+</section>
+
+<!-- ===================== Alert history ===================== -->
+<section class="panel" aria-labelledby="history-title">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h2 id="history-title">Alert history</h2>
+      <span class="muted" id="history-count"></span>
+    </div>
+  </div>
+  <div id="alert-history" class="alert-list">
+    <div class="table-loading" role="status"><span class="spinner" aria-hidden="true"></span> Loading alerts…</div>
+  </div>
+</section>
+{% endblock %}
+
+{% block vendor %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cow_detail.js') }}"></script>
+{% endblock %}

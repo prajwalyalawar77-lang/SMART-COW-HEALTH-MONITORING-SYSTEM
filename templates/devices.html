@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="banner banner-info">
+  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+  <span>
+    ESP32 collars send JSON packets to <code>POST /api/ingest</code> on this server's LAN address
+    (printed in the console when <code>python app.py</code> starts). A device is
+    <strong>online</strong> when it delivered data in the last 2 minutes, otherwise <strong>offline</strong>.
+    No hardware yet? Run <code>python test_ingest.py</code> to send fake packets.
+  </span>
+</div>
+
+<div class="devices-layout">
+  <!-- ===================== Register device ===================== -->
+  <section class="panel" aria-labelledby="register-title">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2 id="register-title">Register a device</h2>
+        <span class="muted">An API key is generated automatically</span>
+      </div>
+    </div>
+    <form id="device-form" class="form-stack" novalidate>
+      <div class="field">
+        <label for="new-device-id">Device ID <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="new-device-id" name="device_id" placeholder="e.g. COW-001"
+               autocomplete="off" maxlength="32" required aria-describedby="new-device-id-hint new-device-id-error">
+        <p class="form-hint" id="new-device-id-hint">3–32 characters: letters, digits, “-” or “_”. Must match the device_id in the ESP32 sketch.</p>
+        <p class="field-error" id="new-device-id-error" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="new-device-cow">Assign to cow <span class="muted">(optional)</span></label>
+        <select id="new-device-cow" name="cow_id">
+          <option value="">Leave unassigned</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="device-submit" type="submit">
+        <span class="btn-spinner spinner" aria-hidden="true" hidden></span>
+        <span>Generate API key &amp; register</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- ===================== Device list ===================== -->
+  <section class="panel devices-panel" aria-labelledby="devices-title">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2 id="devices-title">Registered devices</h2>
+        <span class="muted" id="devices-count" aria-live="polite">Loading…</span>
+      </div>
+    </div>
+    <div class="banner banner-error" id="devices-error" role="alert" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+      <span id="devices-error-text">Could not load devices.</span>
+    </div>
+    <div id="devices-list" class="device-list">
+      <div class="table-loading" role="status"><span class="spinner" aria-hidden="true"></span> Loading devices…</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/devices.js') }}"></script>
+{% endblock %}

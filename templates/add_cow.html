@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a class="back-link" href="/">
+  <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+  Back to dashboard
+</a>
+
+<div class="add-layout">
+  <!-- ===================== Form ===================== -->
+  <section class="panel" aria-labelledby="add-title">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h2 id="add-title">Cow details</h2>
+        <span class="muted">Fields marked * are required</span>
+      </div>
+    </div>
+
+    <div class="banner banner-error" id="form-error" role="alert" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+      <span id="form-error-text">Please fix the highlighted fields.</span>
+    </div>
+
+    <form id="add-cow-form" class="form-grid" novalidate>
+      <div class="field">
+        <label for="tag_number">Tag number <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="tag_number" name="tag_number" placeholder="e.g. IN-013" maxlength="20"
+               autocomplete="off" required aria-describedby="err-tag_number hint-tag_number">
+        <p class="form-hint" id="hint-tag_number">Ear tag / collar ID — must be unique (2–20 characters).</p>
+        <p class="field-error" id="err-tag_number" role="alert" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="name">Name <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="name" name="name" placeholder="e.g. Radha" maxlength="40"
+               autocomplete="off" required aria-describedby="err-name">
+        <p class="field-error" id="err-name" role="alert" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="breed">Breed <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="breed" name="breed" list="breed-list" placeholder="Select or type a breed"
+               maxlength="40" autocomplete="off" required aria-describedby="err-breed">
+        <datalist id="breed-list">
+          {% for breed in breeds %}<option value="{{ breed }}"></option>{% endfor %}
+        </datalist>
+        <p class="field-error" id="err-breed" role="alert" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="pen">Pen <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="pen" name="pen" list="pen-list" placeholder="Select or type a pen"
+               maxlength="24" autocomplete="off" required aria-describedby="err-pen">
+        <datalist id="pen-list">
+          {% for pen in pens %}<option value="{{ pen }}"></option>{% endfor %}
+        </datalist>
+        <p class="field-error" id="err-pen" role="alert" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="age_years">Age (years) <span class="req" aria-hidden="true">*</span></label>
+        <input type="number" id="age_years" name="age_years" min="0.1" max="25" step="0.1"
+               inputmode="decimal" placeholder="e.g. 4.5" required aria-describedby="err-age_years">
+        <p class="form-hint">Between 0.1 and 25 years.</p>
+        <p class="field-error" id="err-age_years" role="alert" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="weight_kg">Weight (kg) <span class="req" aria-hidden="true">*</span></label>
+        <input type="number" id="weight_kg" name="weight_kg" min="25" max="1500" step="1"
+               inputmode="decimal" placeholder="e.g. 420" required aria-describedby="err-weight_kg">
+        <p class="form-hint">Between 25 and 1500 kg.</p>
+        <p class="field-error" id="err-weight_kg" role="alert" hidden></p>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" id="submit-btn" type="submit">
+          <span class="btn-spinner spinner" aria-hidden="true" hidden></span>
+          <span id="submit-label">Add cow</span>
+        </button>
+        <a class="btn btn-ghost" href="/">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===================== Side info ===================== -->
+  <aside class="panel side-info" aria-labelledby="next-title">
+    <h2 id="next-title">What happens next?</h2>
+    <ol class="steps">
+      <li>
+        <strong>The cow starts as “No Data”.</strong>
+        Health status appears as soon as the first sensor reading arrives.
+      </li>
+      <li>
+        <strong>Assign a device.</strong>
+        Register an ESP32 collar on the <a href="/devices">Devices</a> page and map it to this cow,
+        or enable the simulator (<code>USE_SIMULATOR=1</code>) so cows without a device get simulated readings every 5 seconds.
+      </li>
+      <li>
+        <strong>Automatic monitoring.</strong>
+        Every reading is scored 0–100 and checked against fever, mastitis, lameness, heat stress,
+        estrus and low-rumination rules — alerts appear on the dashboard and Alerts page.
+      </li>
+    </ol>
+    <h3 class="subhead">Status thresholds</h3>
+    <ul class="status-legend">
+      <li><span class="badge badge-healthy"><span class="badge-dot" aria-hidden="true"></span>Healthy</span> score 80–100</li>
+      <li><span class="badge badge-watch"><span class="badge-dot" aria-hidden="true"></span>Watch</span> score 60–79</li>
+      <li><span class="badge badge-risk"><span class="badge-dot" aria-hidden="true"></span>At Risk</span> score 40–59</li>
+      <li><span class="badge badge-critical"><span class="badge-dot" aria-hidden="true"></span>Critical</span> score below 40</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/add_cow.js') }}"></script>
+{% endblock %}

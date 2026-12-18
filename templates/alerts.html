@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="banner banner-error" id="alerts-error" role="alert" hidden>
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <span id="alerts-error-text">Could not load alerts.</span>
+</div>
+
+<section class="panel" aria-labelledby="alerts-title">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h2 id="alerts-title">Alerts</h2>
+      <span class="muted" id="alerts-count" aria-live="polite">Loading…</span>
+    </div>
+    <div class="toolbar">
+      <div class="select-field">
+        <label class="sr-only" for="filter-severity">Filter by severity</label>
+        <select id="filter-severity">
+          <option value="">All severities</option>
+          <option value="critical">Critical</option>
+          <option value="warning">Warning</option>
+          <option value="info">Info</option>
+        </select>
+      </div>
+      <div class="select-field">
+        <label class="sr-only" for="filter-resolved">Filter by status</label>
+        <select id="filter-resolved">
+          <option value="0" selected>Unresolved</option>
+          <option value="1">Resolved</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+      <div class="select-field">
+        <label class="sr-only" for="filter-cow">Filter by cow</label>
+        <select id="filter-cow">
+          <option value="">All cows</option>
+        </select>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="alerts-refresh" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="alert-list" id="alerts-list">
+    <div class="table-loading" role="status"><span class="spinner" aria-hidden="true"></span> Loading alerts…</div>
+  </div>
+</section>
+
+<section class="legend-panel" aria-label="Severity legend">
+  <span class="badge badge-critical"><span class="badge-dot" aria-hidden="true"></span>Critical — act now</span>
+  <span class="badge badge-warning"><span class="badge-dot" aria-hidden="true"></span>Warning — check soon</span>
+  <span class="badge badge-info"><span class="badge-dot" aria-hidden="true"></span>Info — worth watching</span>
+  <span class="muted small">Alerts refresh automatically every 5 seconds. Resolving an alert keeps it in the history.</span>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}
